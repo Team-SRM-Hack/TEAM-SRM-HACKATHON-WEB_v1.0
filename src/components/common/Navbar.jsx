@@ -1,183 +1,116 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
 import logoImage from "../../assets/images/hack-logo.png";
+import scrollToSection from "./scrollToSection";
+import styles from "./Navbar.module.css";
 
-const Navbar = () => {
-  const [activeSection, setActiveSection] = useState("domains");
+const sections = ["about", "domains", "events", "teams", "contact"];
+
+export default function Navbar() {
+  const [active, setActive] = useState("home");
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const nav = useRef(null);
+  const toggle = useRef(null);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
+    const targets = Array.from(document.querySelectorAll("[data-section]"));
+    function updatePosition() {
+      const atEnd =
+        window.scrollY + window.innerHeight >=
+        document.documentElement.scrollHeight - 2;
+      const current = targets.findLast(
+        (el) => el.getBoundingClientRect().top <= window.innerHeight * 0.35,
+      );
+      setActive(atEnd ? "contact" : (current?.dataset.section ?? "home"));
+      setScrolled(window.scrollY > 16);
+    }
+    updatePosition();
+    window.addEventListener("scroll", updatePosition, { passive: true });
+    window.addEventListener("resize", updatePosition);
+    return () => {
+      window.removeEventListener("scroll", updatePosition);
+      window.removeEventListener("resize", updatePosition);
     };
-
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const navItems = [
-    { id: "about", label: "About" },
-    { id: "domains", label: "Domains" },
-    { id: "events", label: "Events" },
-    { id: "teams", label: "Teams" },
-    { id: "contact", label: "Contact Us" },
-  ];
-
-  const handleNavClick = (item) => {
-    setActiveSection(item.id);
-    setMenuOpen(false);
-
-    const element = document.querySelector(`[data-section="${item.id}"]`);
-
-    if (element) {
-      const offsetTop = element.offsetTop - 80;
-
-      window.scrollTo({
-        top: offsetTop,
-        behavior: "smooth",
-      });
+  useEffect(() => {
+    if (!menuOpen) return;
+    function dismiss(event) {
+      if (!nav.current.contains(event.target)) setMenuOpen(false);
     }
-  };
+    function escape(event) {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        toggle.current.focus();
+      }
+    }
+    const desktop = window.matchMedia("(min-width: 901px)");
+    const close = () => setMenuOpen(false);
+    desktop.addEventListener("change", close);
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    document.addEventListener("keydown", escape);
+    return () => {
+      desktop.removeEventListener("change", close);
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [menuOpen]);
+
+  function navigate(section) {
+    setMenuOpen(false);
+    scrollToSection(section);
+  }
 
   return (
     <nav
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled ? "py-0" : "py-2"
-      }`}
+      ref={nav}
+      aria-label="Main"
+      className={styles.nav}
+      data-solid={scrolled || menuOpen}
     >
-      <div
-        className={`mx-4 md:mx-8 lg:mx-12 rounded-2xl transition-all duration-300 ${
-          scrolled
-            ? "backdrop-blur-xl bg-blue-950/80 shadow-2xl shadow-blue-500/20 border border-blue-500/20"
-            : "backdrop-blur-lg bg-blue-950/60 shadow-xl border border-blue-500/10"
-        }`}
-      >
-        {/* Glow Border */}
-        <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-blue-500/20 via-cyan-500/20 to-blue-400/20 opacity-40 blur-md"></div>
-
-        <div className="relative flex items-center justify-between px-6 md:px-10 py-4">
-
-          {/* Logo */}
-          <div
-            className="flex items-center gap-3 group cursor-pointer"
-            onClick={() =>
-              window.scrollTo({
-                top: 0,
-                behavior: "smooth",
-              })
-            }
-          >
-            <div className="relative">
-              <div className="absolute inset-0 bg-blue-500/40 rounded-full blur-lg group-hover:bg-blue-400/60 transition"></div>
-
-              <img
-                src={logoImage}
-                alt="Logo"
-                className="relative w-9 h-9 drop-shadow-[0_0_12px_rgba(59,130,246,0.8)]"
-              />
-            </div>
-
-            <h1 className="text-white font-extrabold tracking-wider text-base md:text-lg">
-              TEAM SRM{" "}
-              <span className="bg-gradient-to-r from-blue-400 via-cyan-300 to-blue-500 bg-clip-text text-transparent">
-                HACKATHON
-              </span>
-            </h1>
-          </div>
-
-          {/* Desktop Menu */}
-          <div className="hidden md:flex items-center gap-3">
-            {navItems.map((item) => (
-              <button
-                key={item.id}
-                onClick={() => handleNavClick(item)}
-                className={`relative px-5 py-2 rounded-xl font-semibold transition-all duration-300 group ${
-                  activeSection === item.id
-                    ? "text-white"
-                    : "text-gray-300 hover:text-white"
-                }`}
-              >
-                <span
-                  className={`absolute inset-0 rounded-xl transition-all duration-300 ${
-                    activeSection === item.id
-                      ? "bg-gradient-to-r from-blue-500 to-cyan-400 shadow-lg shadow-blue-500/40"
-                      : "bg-white/5 opacity-0 group-hover:opacity-100"
-                  }`}
-                ></span>
-
-                <span className="relative z-10">{item.label}</span>
-              </button>
-            ))}
-          </div>
-
-          {/* Hamburger */}
-          <button
-            className="md:hidden relative w-10 h-10 rounded-lg bg-white/5 hover:bg-white/10 backdrop-blur-sm flex items-center justify-center transition-all duration-300"
-            onClick={() => setMenuOpen(!menuOpen)}
-          >
-            <div className="relative w-5 h-3.5 flex flex-col justify-between">
-              <span
-                className={`w-full h-0.5 bg-white rounded-full transition-all duration-300 ${
-                  menuOpen ? "rotate-45 translate-y-1.5" : ""
-                }`}
-              />
-              <span
-                className={`w-full h-0.5 bg-white rounded-full transition-all duration-300 ${
-                  menuOpen ? "-rotate-45 -translate-y-1.5" : ""
-                }`}
-              />
-            </div>
-          </button>
-        </div>
-
-        {/* Mobile Menu */}
-        <div
-          className={`md:hidden overflow-hidden transition-all duration-300 ${
-            menuOpen ? "max-h-64 opacity-100" : "max-h-0 opacity-0"
-          }`}
+      <div className={styles.row}>
+        <button
+          type="button"
+          className={styles.brand}
+          onClick={() => navigate("home")}
+          aria-label="Team SRM Hackathon home"
         >
-          <div className="px-4 pb-4 space-y-2 pt-4">
-            {navItems.map((item, index) => (
-              <button
-                key={item.id}
-                onClick={() => handleNavClick(item)}
-                className={`
-                  block w-full text-left px-4 py-3 rounded-xl font-bold
-                  transition-all duration-300 transform
-                  ${
-                    activeSection === item.id
-                      ? "bg-gradient-to-r from-blue-500 to-cyan-950 text-white shadow-lg shadow-blue-500/30"
-                      : "text-gray-300 hover:text-white hover:bg-white/10"
-                  }
-                `}
-                style={{
-                  animationDelay: `${index * 50}ms`,
-                  animation: menuOpen
-                    ? "slideIn 0.3s ease-out forwards"
-                    : "none",
-                }}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
+          <img src={logoImage} alt="" />
+          Team SRM Hackathon
+        </button>
+        <button
+          type="button"
+          ref={toggle}
+          aria-controls="site-navigation"
+          aria-expanded={menuOpen}
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          className={styles.toggle}
+          onClick={() => setMenuOpen(!menuOpen)}
+        >
+          {menuOpen ? <X /> : <Menu />}
+        </button>
+        <div className={styles.links} data-open={menuOpen} id="site-navigation">
+          {sections.map((section) => (
+            <button
+              type="button"
+              key={section}
+              aria-current={active === section ? "location" : undefined}
+              onClick={() => navigate(section)}
+            >
+              {section === "contact" ? (
+                <>
+                  Contact us <ArrowUpRight size={18} />
+                </>
+              ) : (
+                section[0].toUpperCase() + section.slice(1)
+              )}
+            </button>
+          ))}
         </div>
       </div>
-
-      <style jsx>{`
-        @keyframes slideIn {
-          from {
-            opacity: 0;
-            transform: translateY(-10px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-      `}</style>
     </nav>
   );
-};
-
-export default Navbar;
+}
