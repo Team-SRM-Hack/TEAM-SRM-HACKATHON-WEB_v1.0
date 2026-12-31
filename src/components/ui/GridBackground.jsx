@@ -206,7 +206,12 @@ export default function GridBackground() {
       resizeObserver.observe(canvas.parentElement);
     }
 
+    let frameId = 0;
+    let isVisible = true;
+
     const animate = () => {
+      frameId = 0;
+      if (!isVisible) return;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       drawLines();
@@ -216,12 +221,20 @@ export default function GridBackground() {
         n.draw();
       });
 
-      requestAnimationFrame(animate);
+      frameId = requestAnimationFrame(animate);
     };
 
-    animate();
+    const observer = new IntersectionObserver(([entry]) => {
+      isVisible = entry.isIntersecting;
+      if (isVisible && !frameId) frameId = requestAnimationFrame(animate);
+    });
+    observer.observe(canvas);
+
+    frameId = requestAnimationFrame(animate);
 
     return () => {
+      cancelAnimationFrame(frameId);
+      observer.disconnect();
       window.removeEventListener("resize", resize);
       window.removeEventListener("resize", checkMobile);
 

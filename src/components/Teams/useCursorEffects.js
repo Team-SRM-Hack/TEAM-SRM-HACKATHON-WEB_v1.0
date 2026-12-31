@@ -4,7 +4,7 @@ import hero from "../hero/HeroSection.module.css";
 // Mouse only, and never for people who ask for reduced motion.
 const ENABLED = "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)";
 const COLOURS = ["#ffffff", "#c5e5ff", "#7cc0ff", "#a5b4fc"];
-const MAX_SPARKS = 90;
+const MAX_SPARKS = 36;
 
 // How far each layer of the hero drifts, in px. Negative moves against the cursor.
 const layers = [
@@ -91,15 +91,19 @@ function start(section, canvas) {
   }
 
   function drawSparks() {
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
-    const width = Math.round(canvas.clientWidth * ratio);
-    const height = Math.round(canvas.clientHeight * ratio);
+    if (!sparks.length && !canvas.dataset.dirty) return;
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
     if (canvas.width !== width || canvas.height !== height) {
       canvas.width = width;
       canvas.height = height;
     }
-    context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    context.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
+    context.clearRect(0, 0, width, height);
+    if (!sparks.length) {
+      delete canvas.dataset.dirty;
+      return;
+    }
+    canvas.dataset.dirty = "1";
     context.globalCompositeOperation = "lighter";
     for (let i = sparks.length - 1; i >= 0; i--) {
       const spark = sparks[i];

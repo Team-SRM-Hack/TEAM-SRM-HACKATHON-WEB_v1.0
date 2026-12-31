@@ -111,19 +111,27 @@
 .track li:hover img { scale: 1.1; }
 [data-magnet] { will-change: translate; }
 
-/* Domain themes: each tile and member card takes its colour from --accent. */
+/* Domain themes: unified cosmic blue card styling. */
 .domain {
   position: relative; isolation: isolate; overflow: hidden;
   display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start;
-  height: 150px; padding: 14px; border-radius: 18px; text-align: left;
-  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
-  background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 12%, #060b1f), #060b1f);
-  transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s;
+  height: 140px; padding: 16px; border-radius: 18px; text-align: left;
+  border: 1px solid rgba(186, 230, 253, 0.14);
+  background: linear-gradient(160deg, #0b1d47, #060e26);
+  transition: transform .22s ease-out, border-color .22s ease-out, box-shadow .22s ease-out;
 }
-.domain:hover { transform: translateY(-6px) scale(1.02); }
-.domain:hover, .domain[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 34px color-mix(in srgb, var(--accent) 45%, transparent); }
-.domain span { font-size: 1.1rem; font-weight: 700; text-shadow: 0 0 12px #000, 0 0 4px #000; }
-.domain small { color: var(--accent); text-shadow: 0 0 6px #000; }
+.domain:hover {
+  transform: translateY(-3px);
+  border-color: rgba(101, 175, 255, 0.55);
+  box-shadow: 0 14px 32px -12px rgba(56, 132, 255, 0.45);
+}
+.domain[aria-pressed="true"] {
+  border-color: #65afff;
+  background: linear-gradient(160deg, #122b66, #071331);
+  box-shadow: 0 0 28px -6px rgba(56, 132, 255, 0.6);
+}
+.domain span { font-size: 1.05rem; font-weight: 700; color: #ffffff; }
+.domain small { margin-top: 4px; font-size: .78rem; font-weight: 600; color: #7cc0ff; }
 .scene { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
 .themed { border-color: color-mix(in srgb, var(--accent) 35%, transparent); box-shadow: inset 3px 0 0 var(--accent); }
 .themed:hover { border-color: var(--accent); }
@@ -198,24 +206,20 @@
    These use translate and scale so they do not fight the hover tilt. */
 .panel :is(.panelTitle, .panel p) { animation: rise .6s .1s both; }
 @supports (animation-timeline: view()) {
-  .section [role="tabpanel"] :is(h3, [data-tilt]), .domain { animation: reveal both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+  .section [role="tabpanel"] h3 { animation: reveal both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
 }
 @keyframes reveal { from { opacity: 0; translate: 0 48px; scale: .9; } }
-@media (prefers-reduced-motion: reduce) { .panel .panelTitle, .panel p, .domain, .section [role="tabpanel"] :is(h3, [data-tilt]) { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .panel .panelTitle, .panel p, .section [role="tabpanel"] h3 { animation: none !important; } }
 
 /* Rich colour fill everywhere, like the Social Media and Sponsorship cards, each in its own accent. */
 .panel:not([data-theme="Social Media"], [data-theme="Sponsorship"]) :is(.head, .row) {
   background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 48%, #0a1230), color-mix(in srgb, var(--accent) 26%, #0a1230) 55%, color-mix(in srgb, var(--accent) 12%, #0a1230));
 }
 .panel .row span:last-child { color: #e6eefc; }
-.section [role="tabpanel"] li[data-tilt] {
-  --accent: #3b82f6; border-color: #7cb4ff99; box-shadow: 0 0 30px #3b82f640;
-  background: linear-gradient(135deg, #1e4fae, #172f72 55%, #2a1c66);
+.section [role="tabpanel"] li[data-tilt].group {
+  background: #e9eef7;
+  border-color: rgba(186, 230, 253, 0.2);
 }
-.section [role="tabpanel"] li[data-tilt] p { color: #eef4ff; }
-
-/* Keeps tile names readable over the moving scenes. */
-.domain::after { content: ""; position: absolute; inset: 35% 0 0; z-index: -1; background: linear-gradient(transparent, #040715f2 55%); pointer-events: none; }
 
 /* Hierarchy tiers, joined by a short stem. */
 .tier + .tier { margin-top: 8px; }
@@ -244,9 +248,7 @@
 @keyframes climb { from { transform: scaleY(0); } }
 @media (prefers-reduced-motion: reduce) { .tierTitle::before, .tier + .tier::before { animation: none; } }
 
-.brand { animation: bob 3s ease-in-out infinite; }
-@keyframes bob { 0%, 100% { translate: 0 0; filter: drop-shadow(0 0 14px #1a9bff99); } 50% { translate: 0 -8px; filter: drop-shadow(0 0 30px #4fb4ff); } }
-@media (prefers-reduced-motion: reduce) { .brand { animation: none; } }
+.brand { filter: drop-shadow(0 0 18px #1a9bff99); }
 
 .tag { font-style: normal; font-size: .8rem; color: #e6eefc; text-shadow: 0 0 6px #000, 0 0 3px #000; }
 .mission { max-width: 32rem; margin: 0 auto 20px; text-align: center; font-size: clamp(1.05rem, 2.4vw, 1.35rem); font-weight: 600; line-height: 1.4; }

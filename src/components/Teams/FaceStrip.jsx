@@ -6,6 +6,7 @@ export default function FaceStrip({ people }) {
   const [paused, setPaused] = useState(false);
   const faces = people.filter((p) => p.photo);
   const Icon = paused ? Play : Pause;
+  if (faces.length === 0) return null;
   return (
     <div className="relative mb-10">
       <div className={styles.strip} aria-hidden="true">

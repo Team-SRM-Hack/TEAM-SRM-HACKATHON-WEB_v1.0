@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import DomainCanvas from "./DomainCanvas";
 import { THEMES } from "./domainThemes";
 import Avatar from "./Avatar";
 import { Empty, GroupHeading } from "./shared";
@@ -51,10 +50,9 @@ export default function MembersGrid({ members, query }) {
     <section aria-labelledby="teams-members">
       <GroupHeading id="teams-members" note="Choose a domain to meet its team">Domains</GroupHeading>
       <div role="group" aria-label="Choose a domain" className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {Object.entries(THEMES).map(([name, theme]) => (
-          <button key={name} type="button" aria-pressed={domain === name} style={{ "--accent": theme.color }}
+        {Object.entries(THEMES).map(([name]) => (
+          <button key={name} type="button" aria-pressed={domain === name} style={{ "--accent": "#65afff" }}
             onClick={() => setDomain(domain === name ? null : name)} className={styles.domain}>
-            <DomainCanvas domain={name} />
             <span>{name}</span>
             <em className={styles.tag}>{ABOUT[name]?.[0]}</em>
             <small>{members.filter((m) => m.domain === name).length} members</small>
@@ -63,8 +61,7 @@ export default function MembersGrid({ members, query }) {
       </div>
 
       {domain ? (
-        <div key={domain} ref={panel} data-theme={domain} style={{ "--accent": THEMES[domain].color }} className={styles.panel}>
-          <div className={styles.ambient}><DomainCanvas domain={domain} /></div>
+        <div key={domain} ref={panel} style={{ "--accent": "#65afff" }} className={styles.panel}>
           <p className={styles.mission}>{ABOUT[domain]?.[1]}</p>
           <h4 className={styles.panelTitle}>{domain} heads</h4>
           {heads.length === 0 && <p className="text-center text-[#9fb0cf]">No head has been announced yet.</p>}

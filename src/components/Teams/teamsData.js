@@ -9,20 +9,13 @@
 
 import { regNo } from "./regNumbers";
 
-const files = import.meta.glob("./photos/*.jpg", {
-  eager: true,
-  import: "default",
-});
-
 const slug = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-const photoOf = (name) => files[`./photos/${slug(name)}.jpg`];
 
 const person = (name, designation, role, extra) => ({
   id: slug(name),
   name,
   designation,
   role,
-  photo: photoOf(name),
   ...extra,
 });
 
@@ -39,10 +32,11 @@ const organiser = (name, ...domains) =>
   person(name, "Organiser", domains.join(" · "), { domains });
 
 export const organisers = [
+  organiser("Rohan A M", "Technical"),
+  organiser("Smriti Prakash", "Content", "Non-Technical"),
   organiser("Harikrishna", "Technical"),
   organiser("Rahul", "Technical"),
   organiser("Arushi Jain", "Technical"),
-  organiser("Rohan A M", "Technical"),
   organiser("Harshini Shree", "Content", "Logistics"),
   organiser("Tanishka Bajpai", "Content", "Social Media"),
   organiser("Himank Sharma", "Content"),
@@ -95,4 +89,4 @@ export const members = Object.entries(roster).flatMap(([domain, names]) =>
 export const announcedBoard = [
   "Mahir Raj", "Tharun Abhinav", "Suhas Sudheer", "Ayush Yadav",
   "Nivashini", "Priyanshu", "Yatharth Saxena", "Ganesh",
-].map((name) => ({ id: slug(name), name, photo: photoOf(name) }));
+].map((name) => ({ id: slug(name), name }));
