@@ -266,7 +266,7 @@ function Domains() {
             className="mt-4 pb-2 text-4xl min-[375px]:text-5xl leading-[0.99] tracking-[-0.065em] text-white sm:text-6xl lg:text-[clamp(3rem,5.6vw,4.75rem)]"
           >
             <MaskedWords
-              text="Choose your domain that suits you"
+              text="Choose the domain that suits you"
               accentLast={1}
             />
           </h2>

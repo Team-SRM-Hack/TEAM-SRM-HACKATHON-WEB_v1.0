@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import GridBackground from "../ui/GridBackground";
 import { Mail, MapPin, Send, Linkedin, Instagram } from "lucide-react";
 
@@ -51,10 +52,10 @@ function Footer() {
           </h3>
 
           <div className="grid grid-cols-2 gap-4 text-gray-400">
-            <a href="#" className="hover:text-cyan-400 transition">About</a>
-            <a href="#" className="hover:text-cyan-400 transition">Events</a>
-            <a href="#" className="hover:text-cyan-400 transition">Team</a>
-            <a href="#" className="hover:text-cyan-400 transition">Domain</a>
+            <Link to="/" className="hover:text-cyan-400 transition">About</Link>
+            <Link to="/events" className="hover:text-cyan-400 transition">Events</Link>
+            <Link to="/teams" className="hover:text-cyan-400 transition">Team</Link>
+            <Link to="/domains" className="hover:text-cyan-400 transition">Domains</Link>
           </div>
         </div>
 

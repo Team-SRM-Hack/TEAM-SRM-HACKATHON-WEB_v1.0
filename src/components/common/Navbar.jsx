@@ -1,12 +1,20 @@
 import { useState, useEffect, useRef } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import logoImage from "../../assets/images/hack-logo.png";
 import scrollToSection from "./scrollToSection";
 import styles from "./Navbar.module.css";
 
 const sections = ["about", "domains", "events", "teams", "contact"];
+const ROUTE_MAP = {
+  domains: "/domains",
+  events: "/events",
+  teams: "/teams",
+};
 
 export default function Navbar() {
+  const { pathname } = useLocation();
+  const navTo = useNavigate();
   const [active, setActive] = useState("home");
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -14,6 +22,18 @@ export default function Navbar() {
   const toggle = useRef(null);
 
   useEffect(() => {
+    const routeSection = Object.entries(ROUTE_MAP).find(
+      ([, path]) => path === pathname,
+    )?.[0];
+
+    if (routeSection) {
+      setActive(routeSection);
+      const onScroll = () => setScrolled(window.scrollY > 16);
+      onScroll();
+      window.addEventListener("scroll", onScroll, { passive: true });
+      return () => window.removeEventListener("scroll", onScroll);
+    }
+
     const targets = Array.from(document.querySelectorAll("[data-section]"));
     function updatePosition() {
       const atEnd =
@@ -32,7 +52,7 @@ export default function Navbar() {
       window.removeEventListener("scroll", updatePosition);
       window.removeEventListener("resize", updatePosition);
     };
-  }, []);
+  }, [pathname]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -61,6 +81,14 @@ export default function Navbar() {
 
   function navigate(section) {
     setMenuOpen(false);
+    if (ROUTE_MAP[section]) {
+      navTo(ROUTE_MAP[section]);
+      return;
+    }
+    if (pathname !== "/") {
+      navTo("/", { state: section === "home" ? undefined : { scrollTo: section } });
+      return;
+    }
     scrollToSection(section);
   }
 
@@ -97,7 +125,7 @@ export default function Navbar() {
             <button
               type="button"
               key={section}
-              aria-current={active === section ? "location" : undefined}
+              aria-current={active === section ? "page" : undefined}
               onClick={() => navigate(section)}
             >
               {section === "contact" ? (

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   animate,
   motion as Motion,
@@ -374,6 +375,8 @@ function Activities() {
 }
 
 const About = () => {
+  const navigate = useNavigate();
+
   return (
     <section
       onPointerMove={trackPointer}
@@ -482,7 +485,7 @@ const About = () => {
           <div className="mt-8 flex flex-col justify-center gap-4 sm:flex-row">
             <button
               type="button"
-              onClick={() => scrollToSection("events")}
+              onClick={() => navigate("/events")}
               className="inline-flex items-center justify-center gap-3 rounded-full bg-slate-100 px-7 py-3 text-sm font-semibold text-slate-900 transition hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-300"
             >
               View events <ArrowUpRight size={16} aria-hidden="true" />

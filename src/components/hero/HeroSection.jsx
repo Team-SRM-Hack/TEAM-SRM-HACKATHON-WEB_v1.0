@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { useNavigate } from "react-router-dom";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import scrollToSection from "../common/scrollToSection";
 import Horizon from "./Horizon";
@@ -6,6 +7,7 @@ import styles from "./HeroSection.module.css";
 
 export default function HeroSection() {
   const root = useRef(null);
+  const navigate = useNavigate();
   function move(event) {
     if (event.pointerType !== "mouse") return;
     const x = event.clientX / window.innerWidth - 0.5;
@@ -33,7 +35,7 @@ export default function HeroSection() {
           <button type="button" onClick={() => scrollToSection("about")}>
             Explore the club <ArrowDown />
           </button>
-          <button type="button" onClick={() => scrollToSection("events")}>
+          <button type="button" onClick={() => navigate("/events")}>
             View events <ArrowUpRight />
           </button>
         </div>
