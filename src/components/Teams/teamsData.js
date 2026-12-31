@@ -31,9 +31,21 @@ export const leadership = [
 const organiser = (name, ...domains) =>
   person(name, "Organiser", domains.join(" · "), { domains });
 
-export const organisers = [
+const shuffle = (items) => {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+};
+
+const pinnedOrganisers = [
   organiser("Rohan A M", "Technical"),
   organiser("Smriti Prakash", "Content", "Non-Technical"),
+];
+
+const otherOrganisers = [
   organiser("Harikrishna", "Technical"),
   organiser("Rahul", "Technical"),
   organiser("Arushi Jain", "Technical"),
@@ -51,6 +63,8 @@ export const organisers = [
   organiser("Rohan G", "Social Media", "Sponsorship", "Creatives"),
   organiser("Nikshitha Sri", "Creatives"),
 ];
+
+export const organisers = [...pinnedOrganisers, ...shuffle(otherOrganisers)];
 
 const roster = {
   Technical: [
@@ -82,7 +96,13 @@ const roster = {
 };
 
 export const members = Object.entries(roster).flatMap(([domain, names]) =>
-  names.map((name, i) => ({ id: slug(name), name, domain, status: "Member", regNo: regNo(domain, i) })),
+  names.map((name, i) => ({
+    id: slug(name),
+    name,
+    domain,
+    status: "Member",
+    regNo: regNo(domain, i),
+  })),
 );
 
 /** The club's announced "Leaderboard" line-up. No scores were published, so it is unranked. */

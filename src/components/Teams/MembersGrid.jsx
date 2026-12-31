@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { THEMES } from "./domainThemes";
+import fallbackIcon from "../../public/leader.svg";
 import Avatar from "./Avatar";
 import { Empty, GroupHeading } from "./shared";
 import { matches } from "./search";
@@ -18,15 +19,61 @@ const ABOUT = {
   Sponsorship: ["Partners & Grants", "Bring in partners to fuel prizes and perks."],
 };
 
-const delay = (seconds) => ({ animationDelay: `${seconds}s` });
+function initials(name = "") {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return "";
+  const last = words.length > 1 ? words[words.length - 1][0] : "";
+  return (words[0][0] + last).toUpperCase();
+}
 
-function MemberList({ list, start }) {
+function MemberPhoto({ name, src }) {
+  const [failedSrc, setFailedSrc] = useState(null);
+
+  if (src && failedSrc !== src) {
+    return (
+      <img
+        src={src}
+        alt={`Portrait of ${name}`}
+        loading="lazy"
+        decoding="async"
+        onError={() => setFailedSrc(src)}
+        className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+      />
+    );
+  }
+
+  const text = initials(name);
   return (
-    <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      {list.map((m, i) => (
-        <li key={m.id} style={{ "--accent": THEMES[m.domain].color, ...delay(start + i * 0.07) }} className={styles.row}>
-          <span className="font-bold">{m.name}</span>
-          <span className="text-sm tabular-nums text-[#b8c6e0]">{m.regNo}</span>
+    <div
+      role="img"
+      aria-label={name || "Member"}
+      className="grid h-full w-full place-items-center bg-gradient-to-br from-[#162d63] via-[#0c1a3d] to-[#050b1f] text-4xl font-bold tracking-wider text-[#cfe4ff]"
+    >
+      {text || <img src={fallbackIcon} alt="" className="h-14 w-14 invert opacity-80" />}
+    </div>
+  );
+}
+
+function MemberList({ list }) {
+  return (
+    <ul className="flex flex-wrap justify-center gap-6">
+      {list.map((m) => (
+        <li
+          key={m.id}
+          className="group flex w-full max-w-[320px] flex-col overflow-hidden rounded-2xl border border-sky-200/15 bg-[#e9eef7] text-center shadow-[0_16px_40px_-14px_rgba(2,7,22,0.9)] transition-transform duration-300 hover:-translate-y-1.5"
+        >
+          <div className="h-[320px] w-full shrink-0 overflow-hidden bg-[#0a1838]">
+            <MemberPhoto name={m.name} src={m.photo} />
+          </div>
+          <div className="h-[3px] w-full shrink-0 bg-gradient-to-r from-[#2563eb] via-[#65afff] to-[#addcff]" />
+          <div className="flex flex-1 flex-col items-center justify-center px-4 py-3.5">
+            <span className="text-lg font-bold tracking-tight text-[#071331]">
+              {m.name}
+            </span>
+            <span className="mt-0.5 text-[11px] font-bold tracking-[0.12em] uppercase tabular-nums text-[#1d5fd6]">
+              {m.domain} · {m.regNo}
+            </span>
+          </div>
         </li>
       ))}
     </ul>
@@ -66,8 +113,8 @@ export default function MembersGrid({ members, query }) {
           <h4 className={styles.panelTitle}>{domain} heads</h4>
           {heads.length === 0 && <p className="text-center text-[#9fb0cf]">No head has been announced yet.</p>}
           <ul className="flex flex-wrap justify-center gap-4">
-            {heads.map((p, i) => (
-              <li key={p.id} style={delay(0.2 + i * 0.15)} className={styles.head}>
+            {heads.map((p) => (
+              <li key={p.id} className={styles.head}>
                 <Avatar name={p.name} src={p.photo} className="h-28 w-28 text-xl" />
                 <span className="mt-3 font-bold">{p.name}</span>
               </li>
@@ -76,10 +123,10 @@ export default function MembersGrid({ members, query }) {
           <span aria-hidden="true" className={styles.stem} />
           <h4 className={styles.panelTitle}>Team members</h4>
           {found.length === 0 && <Empty query={query} />}
-          <MemberList list={found} start={1} />
+          <MemberList list={found} />
         </div>
       ) : (
-        searching && (found.length ? <MemberList list={found} start={0} /> : <Empty query={query} />)
+        searching && (found.length ? <MemberList list={found} /> : <Empty query={query} />)
       )}
     </section>
   );
