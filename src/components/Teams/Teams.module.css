@@ -1,0 +1,267 @@
+/* Same typeface and palette as the hero, declared here so the section also works on its own. */
+
+.section {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  color: #f7fbff;
+  font-family: HeroSpace, Arial, sans-serif;
+  text-align: left;
+  background:
+    radial-gradient(ellipse 70% 420px at 50% 0, #15397699, transparent),
+    radial-gradient(ellipse 60% 500px at 90% 45%, #3730a32e, transparent),
+    #040715;
+}
+
+
+.section :where(button, a, input):focus-visible {
+  outline: 2px solid #a1e5ff;
+  outline-offset: 3px;
+}
+
+.section [role="tabpanel"]:focus-visible {
+  outline: 2px solid #a1e5ff;
+  outline-offset: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section * {
+    transition: none !important;
+  }
+}
+
+/* The first screen is left open so the landscape shows, as on the landing page. */
+.hero { position: relative; height: max(640px, 100svh); margin: -6rem 0 1rem; text-align: center; }
+.heroText { padding: 7rem 1rem 0; }
+.title { font-size: clamp(2.75rem, 8vw, 5rem); font-weight: 600; letter-spacing: -0.04em; line-height: 1.05; }
+.title em { font-family: Georgia, serif; font-weight: 400; color: #addcff; }
+
+.corona { box-shadow: 0 0 0 4px #040715, 0 0 0 5px #8fd0ff66, 0 -6px 22px #4f9dff66; transition: box-shadow .25s; }
+.card { position: relative; isolation: isolate; }
+.card::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; opacity: 0;
+  background: radial-gradient(220px circle at var(--x, 50%) var(--y, 0), #60a5fa40, transparent 70%);
+  transition: opacity .25s;
+}
+.card:hover::before { opacity: 1; }
+.card:hover .corona { box-shadow: 0 0 0 4px #040715, 0 0 0 6px #d8efff, 0 -8px 34px #6db6ff; }
+.chip { min-height: 40px; padding: 0 1rem; border: 1px solid #aacdfc44; border-radius: 99px; font-size: .875rem; }
+.chip[aria-pressed="true"] { background: #c5e5ff; color: #06122b; }
+
+.open { font: inherit; }
+.open::after { content: ""; position: absolute; inset: 0; border-radius: 1rem; cursor: pointer; }
+.section .open:focus-visible { outline: none; }
+.section .open:focus-visible::after { outline: 2px solid #a1e5ff; outline-offset: 3px; }
+
+.dialog {
+  width: min(24rem, calc(100vw - 2rem)); margin: auto; padding: 0; color: #f7fbff;
+  border: 1px solid #8fd0ff66; border-radius: 1.5rem;
+  background: radial-gradient(ellipse 90% 55% at 50% 0, #2563eb66, transparent), #070d24;
+  box-shadow: 0 0 80px #2f7de855;
+}
+.dialog::backdrop { background: #02040ccc; backdrop-filter: blur(8px); }
+.dialog[open] { animation: rise .22s ease-out; }
+@keyframes rise { from { opacity: 0; transform: scale(.96); } }
+
+
+@media (prefers-reduced-motion: reduce) { .dialog[open] { animation: none; } }
+
+.strip { overflow: hidden; padding: .5rem 0; mask-image: linear-gradient(90deg, transparent, black 12%, black 88%, transparent); }
+.track { display: flex; width: max-content; animation: glide 60s linear infinite; }
+.strip:hover .track, .track[data-paused="true"] { animation-play-state: paused; }
+.track li { position: relative; width: 9rem; height: 12rem; margin-right: 1rem; overflow: hidden; border: 1px solid #8fd0ff55; border-radius: 5rem 5rem 1rem 1rem; }
+.track img { width: 100%; height: 100%; object-fit: cover; }
+.track span { position: absolute; inset: auto 0 0; padding: 1.75rem .5rem .5rem; text-align: center; font-size: .8rem; font-weight: 700; background: linear-gradient(transparent, #040715ee); }
+.pause { display: flex; align-items: center; gap: .4rem; min-height: 40px; margin: .25rem auto 0; font-size: .8rem; color: #9fb0cf; }
+@keyframes glide { to { transform: translateX(-50%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .track { animation: none; }
+  .pause { display: none; }
+}
+
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); max-width: 36rem; margin: 0 auto 2.5rem; text-align: center; }
+.stats div { display: flex; flex-direction: column-reverse; padding: .5rem; }
+.stats div + div { border-left: 1px solid #aacdfc33; }
+.stats dt { font-size: .85rem; color: #9fb0cf; }
+.stats dd { font-size: clamp(2rem, 6vw, 3.25rem); font-weight: 600; letter-spacing: -.03em; color: #e8f5ff; text-shadow: 0 0 28px #4f9dffaa; }
+
+/* Cursor effects. useCursorEffects.js supplies the positions. */
+.trail { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 20; pointer-events: none; }
+
+/* A lit patch of the background grid that follows the cursor. */
+
+.section [data-tilt] {
+  transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform .18s ease-out, translate .25s ease-out, box-shadow .25s, border-color .2s;
+}
+.section [data-tilt]:hover { translate: 0 -6px; box-shadow: 0 22px 44px -22px #4f9dffaa; }
+.section [data-tilt] .corona { translate: var(--dx, 0px) var(--dy, 0px); transition: translate .18s ease-out, box-shadow .25s; }
+
+/* Borders light up as the cursor passes near. */
+.section [data-glow] { position: relative; }
+.section[data-lit] [data-glow]::after {
+  content: ""; position: absolute; inset: -1px; padding: 1.5px; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(240px circle at var(--x, -999px) var(--y, -999px), #c5e5ff, transparent 65%);
+  mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+  mask-composite: exclude;
+}
+
+.track img { transition: scale .4s ease-out; }
+.track li:hover img { scale: 1.1; }
+[data-magnet] { will-change: translate; }
+
+/* Domain themes: unified cosmic blue card styling. */
+.domain {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start;
+  height: 140px; padding: 16px; border-radius: 18px; text-align: left;
+  border: 1px solid rgba(186, 230, 253, 0.14);
+  background: linear-gradient(160deg, #0b1d47, #060e26);
+  transition: transform .22s ease-out, border-color .22s ease-out, box-shadow .22s ease-out;
+}
+.domain:hover {
+  transform: translateY(-3px);
+  border-color: rgba(101, 175, 255, 0.55);
+  box-shadow: 0 14px 32px -12px rgba(56, 132, 255, 0.45);
+}
+.domain[aria-pressed="true"] {
+  border-color: #65afff;
+  background: linear-gradient(160deg, #122b66, #071331);
+  box-shadow: 0 0 28px -6px rgba(56, 132, 255, 0.6);
+}
+.domain span { font-size: 1.05rem; font-weight: 700; color: #ffffff; }
+.domain small { margin-top: 4px; font-size: .78rem; font-weight: 600; color: #7cc0ff; }
+.scene { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+.themed { border-color: color-mix(in srgb, var(--accent) 35%, transparent); box-shadow: inset 3px 0 0 var(--accent); }
+.themed:hover { border-color: var(--accent); }
+
+/* Domain reveal: heads arrive first, then the connector, then members one by one. */
+.panel { padding: 24px 16px; border-radius: 24px; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  background: radial-gradient(ellipse 70% 220px at 50% 0, color-mix(in srgb, var(--accent) 20%, transparent), transparent), #070d24;
+  animation: unfold .6s cubic-bezier(.2,.8,.2,1) both; }
+.panelTitle { margin-bottom: 16px; text-align: center; font-size: 1.15rem; font-weight: 700; color: var(--accent); }
+.head { display: flex; flex-direction: column; align-items: center; width: 190px; padding: 18px; border-radius: 20px;
+  border: 1px solid var(--accent); box-shadow: 0 0 30px color-mix(in srgb, var(--accent) 30%, transparent);
+  animation: pop .7s cubic-bezier(.2,1.5,.4,1) both; }
+.stem { display: block; width: 2px; height: 44px; margin: 12px auto; background: var(--accent); box-shadow: 0 0 12px var(--accent);
+  transform-origin: top; animation: grow .4s .65s ease-out both; }
+.row { display: flex; flex-direction: column; padding: 12px 16px; border-radius: 14px; background: #0a1230;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); box-shadow: inset 3px 0 0 var(--accent);
+  animation: slide .5s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes unfold { from { opacity: 0; clip-path: inset(0 0 100% 0 round 24px); } to { opacity: 1; clip-path: inset(0 0 0 0 round 24px); } }
+@keyframes pop { from { opacity: 0; transform: translateY(-30px) scale(.6) rotateX(50deg); } }
+@keyframes grow { from { transform: scaleY(0); } }
+@keyframes slide { from { opacity: 0; transform: translateX(-36px) skewX(-6deg); filter: blur(6px); } }
+@media (prefers-reduced-motion: reduce) { .panel, .head, .stem, .row { animation: none !important; } }
+
+/* The backdrop stays on screen while the section scrolls past. */
+.sky { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.sky > div { position: sticky; top: 0; height: 100vh; transform: translateZ(0); }
+.brand { width: 96px; height: auto; margin: 0 auto 16px; filter: drop-shadow(0 0 20px #1a9bffcc); }
+
+/* One look and one entrance per domain. */
+.panel { position: relative; isolation: isolate; overflow: hidden; }
+.ambient { position: absolute; inset: 0; z-index: -1; opacity: .22; pointer-events: none; }
+.ambient canvas { z-index: 0; }
+
+/* Technical: terminal window, lines typed in */
+.panel[data-theme="Technical"] { font-family: ui-monospace, Consolas, monospace; border-radius: 6px; }
+.panel[data-theme="Technical"] :is(.head, .row) { border-radius: 2px; animation-name: type; animation-timing-function: steps(14); }
+.panel[data-theme="Technical"] .panelTitle::before { content: "> "; }
+@keyframes type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+
+/* Creatives: paint blobs that splash in */
+.panel[data-theme="Creatives"] :is(.head, .row) { border-radius: 30px 10px 34px 12px; background: linear-gradient(135deg, #f472b633, #a78bfa22 50%, #22d3ee22); animation-name: splash; }
+@keyframes splash { 0% { opacity: 0; transform: scale(0) rotate(-35deg); border-radius: 50%; } 70% { transform: scale(1.12) rotate(4deg); } }
+
+/* Content: cards turn over like pages */
+.panel[data-theme="Content"] :is(.head, .row) { transform-origin: left; animation-name: turnPage; }
+@keyframes turnPage { from { opacity: 0; transform: perspective(700px) rotateY(-100deg); } }
+
+/* Non-Technical: pills that gather from all sides */
+.panel[data-theme="Non-Technical"] :is(.head, .row) { border-radius: 999px; text-align: center; animation-name: gather; }
+.panel[data-theme="Non-Technical"] li:nth-child(odd) { --from: -120px; }
+.panel[data-theme="Non-Technical"] li:nth-child(even) { --from: 120px; }
+@keyframes gather { from { opacity: 0; transform: translate(var(--from), 60px) scale(.4); } }
+
+/* Logistics: crates delivered along the line */
+.panel[data-theme="Logistics"] :is(.head, .row) { border: 2px dashed var(--accent); border-radius: 4px; animation-name: deliver; animation-duration: .8s; }
+@keyframes deliver { 0% { opacity: 0; transform: translateX(-100vw); } 75% { opacity: 1; transform: translateX(14px) rotate(2deg); } }
+
+/* Publicity: billboards that broadcast a ring */
+.panel[data-theme="Publicity"] :is(.head, .row) { border-width: 2px; font-weight: 800; animation-name: broadcast; animation-duration: .9s; }
+@keyframes broadcast { 0% { opacity: 0; transform: scale(1.7); box-shadow: 0 0 0 0 var(--accent); } 60% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 0 var(--accent); } 100% { box-shadow: 0 0 0 18px transparent; } }
+
+/* Social Media: chat bubbles that bounce up */
+.panel[data-theme="Social Media"] :is(.head, .row) { border-radius: 22px 22px 22px 4px; background: linear-gradient(135deg, #7c3aed66, #db277744); animation-name: bubble; animation-duration: .8s; }
+@keyframes bubble { 0% { opacity: 0; transform: translateY(80px) scale(.3); } 60% { opacity: 1; transform: translateY(-14px) scale(1.06); } 80% { transform: translateY(5px); } }
+
+/* Sponsorship: gold plaques that flip with a flash */
+.panel[data-theme="Sponsorship"] { font-family: Georgia, serif; }
+.panel[data-theme="Sponsorship"] :is(.head, .row) { border: 1px solid #fde047; background: linear-gradient(120deg, #3a2c05, #8a6d12 45%, #2b2103); animation-name: gild; animation-duration: .9s; }
+@keyframes gild { from { opacity: 0; transform: perspective(600px) rotateX(-95deg); filter: brightness(4); } }
+
+/* Everything else moves too: headings and messages in a panel, then page cards as they scroll into view.
+   These use translate and scale so they do not fight the hover tilt. */
+.panel :is(.panelTitle, .panel p) { animation: rise .6s .1s both; }
+@supports (animation-timeline: view()) {
+  .section [role="tabpanel"] h3 { animation: reveal both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+}
+@keyframes reveal { from { opacity: 0; translate: 0 48px; scale: .9; } }
+@media (prefers-reduced-motion: reduce) { .panel .panelTitle, .panel p, .section [role="tabpanel"] h3 { animation: none !important; } }
+
+/* Rich colour fill everywhere, like the Social Media and Sponsorship cards, each in its own accent. */
+.panel:not([data-theme="Social Media"], [data-theme="Sponsorship"]) :is(.head, .row) {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 48%, #0a1230), color-mix(in srgb, var(--accent) 26%, #0a1230) 55%, color-mix(in srgb, var(--accent) 12%, #0a1230));
+}
+.panel .row span:last-child { color: #e6eefc; }
+.section [role="tabpanel"] li[data-tilt].group {
+  background: #e9eef7;
+  border-color: rgba(186, 230, 253, 0.2);
+}
+
+/* Hierarchy tiers, joined by a short stem. */
+.tier + .tier { margin-top: 8px; }
+.tier + .tier::before { content: ""; display: block; width: 2px; height: 32px; margin: 0 auto 8px; background: linear-gradient(#8fd0ff, transparent); }
+.tierTitle { margin-bottom: 16px; text-align: center; font-size: 1.1rem; font-weight: 600; color: #addcff; }
+
+/* The landing page scene, held behind the section while it scrolls. */
+.sky { --gleam: #addcff; }
+/* Its own scroll drift assumes it sits at the top of the site, which this section does not. */
+.sky [class] { animation-range: 100000vh 100001vh; }
+/* One continuous shade behind everything below the first screen. */
+.veil { position: relative; isolation: isolate; }
+.veil::before { content: ""; position: absolute; inset: -4rem calc(50% - 50vw) -6rem; z-index: -1; background: linear-gradient(transparent, #040715b3 8rem); }
+@media (prefers-reduced-motion: reduce) { .sky * { animation: none !important; transition: none !important; } }
+
+/* The climb: a small eclipse marks each level and ignites as you reach it,
+   while the line down to it fills with light. Browsers without scroll timelines show it lit. */
+.tierTitle::before { content: ""; display: block; width: 14px; height: 14px; margin: 0 auto 8px; border-radius: 50%; background: #040715;
+  box-shadow: 0 -2px 0 #e3f4ff, 0 0 16px 3px #3b90ffcc; }
+.tier + .tier::before { height: 56px; transform-origin: top; background: linear-gradient(#3b90ff55, #cfe9ff); }
+@supports (animation-timeline: view()) {
+  .tierTitle::before { animation: ignite linear both; animation-timeline: view(); animation-range: entry 10% cover 35%; }
+  .tier + .tier::before { animation: climb linear both; animation-timeline: view(); animation-range: entry 0% cover 35%; }
+}
+@keyframes ignite { from { box-shadow: 0 0 0 0 #e3f4ff, 0 0 0 1px #aacdfc44; } }
+@keyframes climb { from { transform: scaleY(0); } }
+@media (prefers-reduced-motion: reduce) { .tierTitle::before, .tier + .tier::before { animation: none; } }
+
+.brand { filter: drop-shadow(0 0 18px #1a9bff99); }
+
+.tag { font-style: normal; font-size: .8rem; color: #e6eefc; text-shadow: 0 0 6px #000, 0 0 3px #000; }
+.mission { max-width: 32rem; margin: 0 auto 20px; text-align: center; font-size: clamp(1.05rem, 2.4vw, 1.35rem); font-weight: 600; line-height: 1.4; }
+
+/* Floating icon bar: down the right side on wide screens, along the bottom on phones. */
+.dock { position: fixed; z-index: 30; right: 16px; top: 50%; translate: 0 -50%; display: flex; flex-direction: column; gap: 4px; padding: 6px;
+  border-radius: 22px; border: 1px solid #aacdfc44; background: #060d24e6; backdrop-filter: blur(12px); box-shadow: 0 10px 40px #0009; }
+.dock button { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 76px; padding: 9px 6px; border-radius: 16px; font-size: .7rem; font-weight: 600; color: #cfe6ff; }
+.dock button:hover { background: #a1ccff1f; }
+.dock button[aria-current] { background: #c5e5ff; color: #06122b; }
+.section [role="tabpanel"] { scroll-margin-top: 100px; }
+@media (max-width: 1340px) { .section { padding-bottom: 7rem; } }
+@media (max-width: 1340px) and (min-width: 701px), (max-width: 700px) {
+  .dock { right: auto; left: 50%; top: auto; bottom: 12px; translate: -50% 0; flex-direction: row; }
+}
+@media (max-width: 400px) { .dock button { min-width: 68px; } }

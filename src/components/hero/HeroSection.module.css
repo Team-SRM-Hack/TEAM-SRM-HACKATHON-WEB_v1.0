@@ -1,0 +1,669 @@
+@font-face {
+  font-family: HeroSpace;
+  src: url("./type.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 300 700;
+}
+
+.hero {
+  --gleam: #addcff;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  height: max(705px, 100svh);
+  color: #f7fbff;
+  font-family: HeroSpace, Arial, sans-serif;
+  background:
+    radial-gradient(
+      ellipse 65% 32% at 50% 79%,
+      #65afff,
+      #153976 47%,
+      transparent
+    ),
+    #040715;
+}
+.horizon,
+.sky,
+.stars,
+.terrain,
+.terrain canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 73.7%;
+  width: min(39.6svh, 63.6vw);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #020615;
+  box-shadow:
+    0 0 14px #a3d9ff,
+    0 0 88px #2783ff;
+}
+.horizon {
+  opacity: 0;
+  transition: opacity 0.35s;
+  transform-origin: 50% 66%;
+}
+.horizon[data-ready] {
+  opacity: 1;
+}
+.space {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+}
+.atmosphere,
+.corona {
+  position: absolute;
+  mix-blend-mode: screen;
+}
+.atmosphere {
+  inset: 0;
+  mask-image: radial-gradient(
+    circle at 50% 73.7%,
+    transparent min(19.8cqh, 31.8cqw),
+    black min(25cqh, 39cqw)
+  );
+}
+.atmosphere canvas {
+  position: absolute;
+  width: max(240%, 160cqh);
+  max-width: none;
+  height: 56%;
+  top: 24%;
+  left: 50%;
+  rotate: -17deg;
+  transform-origin: 0 50%;
+  transform: translateX(-50%);
+  animation: sweep 46s linear infinite;
+}
+@keyframes sweep {
+  from {
+    transform: translateX(-75%);
+  }
+  to {
+    transform: translateX(-25%);
+  }
+}
+/* The corona is 1.5 times the diameter of the disc in skyMap. */
+.corona {
+  left: 50%;
+  top: 73.7%;
+  width: min(59.4cqh, 95.4cqw);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  animation: orbit 27s linear infinite;
+}
+.corona::before,
+.corona::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.corona::before {
+  background: conic-gradient(
+    from 0deg,
+    #92deff,
+    transparent 23deg,
+    #4a91ff66 42deg,
+    transparent 55deg,
+    #89cdffba 105deg,
+    transparent 130deg,
+    #519aff 164deg,
+    transparent 184deg,
+    #a8dfffaa 204deg,
+    transparent 228deg,
+    #1b60fd 280deg,
+    transparent 340deg,
+    #92deff
+  );
+  mask-image: radial-gradient(
+    circle closest-side,
+    transparent 62%,
+    black 67%,
+    #0005 76%,
+    transparent 99%
+  );
+}
+.corona::after {
+  background:
+    radial-gradient(ellipse 12% 0.55% at 50% 16.67%, white, transparent),
+    radial-gradient(
+      circle at 50% 16.67%,
+      white 0.7%,
+      #c9eeff 1.4%,
+      #519bff9c 4%,
+      transparent 10%
+    ),
+    radial-gradient(circle at 50% 83.33%, white, #54bcff60 3%, transparent 8%);
+}
+@keyframes orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.sparks i {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #dbf3ff;
+  box-shadow:
+    0 0 5px 1px #52b6ff,
+    0 0 11px 2px #2a74ff;
+  opacity: 0;
+  animation: rise linear infinite;
+}
+@keyframes rise {
+  0% {
+    transform: translate(0, 0);
+  }
+  20%,
+  66% {
+    opacity: 0.85;
+  }
+  45% {
+    transform: translate(2vw, -11vh);
+    opacity: 0.42;
+  }
+  100% {
+    transform: translate(7vw, -27vh);
+    opacity: 0;
+  }
+}
+.stars {
+  mask-image: linear-gradient(#0005, #000 48%, transparent 78%);
+  mix-blend-mode: screen;
+  opacity: 0.9;
+}
+.terrain {
+  color: #01040b;
+}
+.explorer {
+  position: absolute;
+  left: 50%;
+  bottom: 16.4%;
+  height: 8.2%;
+  width: auto;
+  translate: -44% 0;
+  overflow: visible;
+}
+.scarf {
+  transform-origin: 42px 19px;
+  animation: wind 2.5s ease-in-out infinite alternate;
+}
+@keyframes wind {
+  from {
+    transform: skewY(10deg);
+  }
+  to {
+    transform: skewY(-13deg) scaleX(0.88);
+  }
+}
+.meteor,
+.second {
+  position: absolute;
+  top: 19%;
+  left: 91%;
+  height: 2px;
+  width: clamp(90px, 12vw, 220px);
+  transform-origin: left;
+  rotate: -29deg;
+  background: linear-gradient(90deg, #fff, #72b7ff70 18%, transparent);
+  filter: drop-shadow(0 0 4px #559fff);
+  opacity: 0;
+  animation: shoot 10s 2s linear infinite;
+}
+.second {
+  top: 34%;
+  left: 27%;
+  height: 1px;
+  animation-delay: 5s;
+  animation-duration: 15s;
+}
+@keyframes shoot {
+  0% {
+    opacity: 0;
+    transform: translateX(0) scaleX(0.12);
+  }
+  2% {
+    opacity: 1;
+  }
+  10%,
+  100% {
+    opacity: 0;
+    transform: translateX(-32vw) scaleX(1);
+  }
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(transparent 87%, #000 100%);
+}
+.intro {
+  position: absolute;
+  inset: max(123px, 16.7%) 0 auto;
+  text-align: center;
+  z-index: 1;
+  padding: 0 4%;
+}
+.intro h1 {
+  font:
+    650 min(8.7vw, 13.6svh, 184px)/1 HeroSpace,
+    Arial,
+    sans-serif;
+  letter-spacing: -0.065em;
+  line-height: 0.99;
+  white-space: nowrap;
+}
+.intro h1 span,
+.intro em {
+  display: inline-block;
+  animation: focusWord 0.82s 0.63s cubic-bezier(0.16, 0.82, 0.21, 1) backwards;
+}
+.intro h1 span {
+  padding-right: 0.06em;
+  margin-right: -0.06em;
+  background: linear-gradient(#fff 25%, #dbe6ff);
+  background-clip: text;
+  color: transparent;
+}
+.intro h1 span:last-child {
+  animation-delay: 0.85s;
+}
+.intro em {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  letter-spacing: -0.06em;
+  color: var(--gleam);
+  animation-delay: 0.74s;
+  padding: 0 0.07em 0 0.01em;
+}
+.intro p {
+  margin: clamp(16px, 2.6vh, 35px) auto clamp(22px, 3.3vh, 44px);
+  font-size: clamp(16px, 1.36vw, 24px);
+  line-height: 1.45;
+  letter-spacing: -0.018em;
+  color: #c8d3ea;
+  text-wrap: balance;
+  animation: enter 0.74s 1s backwards;
+}
+.hero button,
+.actions,
+.controls {
+  display: flex;
+  align-items: center;
+}
+.hero button {
+  justify-content: center;
+  gap: 14px;
+  font-weight: 600;
+  transition:
+    transform 0.28s,
+    color 0.28s,
+    background-color 0.28s,
+    border-color 0.28s;
+}
+.hero button:focus-visible {
+  outline: 3px solid #a1e5ff;
+  outline-offset: 5px;
+}
+.hero button svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.8;
+  transition: transform 0.3s;
+}
+.actions {
+  justify-content: center;
+  gap: 14px;
+  font-size: clamp(15px, 1.13vw, 20px);
+  animation: enter 0.74s 1.11s backwards;
+}
+.actions button {
+  border-radius: 100px;
+  padding: 15px 24px;
+  line-height: 1.25;
+  border: 1px solid #aed1ff66;
+  background: #07132d73;
+  box-shadow: inset 0 1px 0 #fff1;
+}
+.actions button:first-child {
+  background: #f3f8ff;
+  color: #051027;
+  box-shadow: 0 0 30px #69a8ff33;
+}
+.actions button:hover {
+  transform: translateY(-3px);
+  background: #253e70;
+  border-color: #acddff;
+}
+.actions button:first-child:hover {
+  background: #bee1ff;
+}
+.actions button:first-child:hover svg {
+  transform: translateY(3px);
+}
+.actions button:last-child:hover svg {
+  transform: translate(2px, -2px);
+}
+.controls {
+  position: absolute;
+  z-index: 1;
+  inset: auto 5% 5%;
+  animation: enter 0.74s 1.23s backwards;
+}
+.scroll span {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+}
+.hero .scroll svg {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid #c5dbff73;
+  padding: 11px;
+  background: #01061760;
+}
+.hero .scroll:hover svg {
+  background: #225298;
+  transform: translateY(-2px);
+}
+/* A single opening at the eclipse's horizon. Nothing blocks scrolling
+   or waits on the canvas worker, even on a slow device. */
+@media (prefers-reduced-motion: no-preference) {
+  .opening {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    --seam: 58%;
+    z-index: 1;
+    animation: clearSky 1.5s forwards;
+  }
+  .opening::before,
+  .opening::after {
+    content: "";
+    position: absolute;
+    inset: -8% 0 auto;
+    height: calc(var(--seam) + 15%);
+    background: linear-gradient(#01030b 90.5%, transparent);
+    animation: lift 1.04s 0.32s cubic-bezier(0.66, 0, 0.12, 1) both;
+  }
+  .opening::after {
+    inset: auto 0 -8%;
+    height: calc(115% - var(--seam));
+    background: linear-gradient(transparent, #01030b 12.5%);
+    animation-name: drop;
+  }
+  .opening div {
+    position: absolute;
+    z-index: 1;
+    top: var(--seam);
+    width: 100%;
+    height: 65%;
+    translate: 0 -50%;
+    background:
+      radial-gradient(
+        ellipse 50% 2px,
+        white 4%,
+        #aadaff 30%,
+        #3590ff73 68%,
+        transparent
+      ),
+      radial-gradient(ellipse 1.5% 10%, #fff 1%, #a3d7ff5e 21%, transparent),
+      radial-gradient(ellipse 18% 5%, #d0eeff 1%, #51b7ff99 30%, transparent),
+      radial-gradient(
+        ellipse 45% 46%,
+        #439dffb3,
+        #0645db44 44%,
+        transparent 74%
+      );
+    animation: firstLight 1.25s ease-in-out both;
+  }
+  .horizon {
+    animation: approach 1.95s 0.38s cubic-bezier(0.16, 0.68, 0.17, 1) backwards;
+  }
+  .terrain {
+    animation: ridge 1.7s 0.44s cubic-bezier(0.17, 0.76, 0.18, 1) backwards;
+    transform-origin: 50% 84%;
+  }
+  .hero:focus-within .opening {
+    visibility: hidden !important;
+  }
+  .hero:focus-within :is(.actions, .controls) {
+    opacity: 1 !important;
+    translate: none !important;
+    filter: none !important;
+  }
+}
+@keyframes clearSky {
+  0%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@keyframes lift {
+  from {
+    transform: translateY(10%);
+  }
+  to {
+    transform: translateY(-100%);
+  }
+}
+@keyframes drop {
+  from {
+    transform: translateY(-13%);
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes firstLight {
+  0% {
+    opacity: 0.25;
+    transform: scale(0.015, 0.3);
+  }
+  36% {
+    opacity: 1;
+    transform: scale(0.64, 0.68);
+  }
+  63% {
+    opacity: 0.67;
+    transform: scale(1.25, 1.3);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.65, 2.1);
+  }
+}
+@keyframes approach {
+  from {
+    transform: scale(1.21);
+  }
+}
+@keyframes ridge {
+  from {
+    transform: translateY(9%) scale(1.15);
+  }
+}
+@keyframes focusWord {
+  from {
+    opacity: 0;
+    transform: translateY(0.48em) scale(0.94);
+    filter: blur(10px);
+    clip-path: inset(-30% -10% 90%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+    clip-path: inset(-30% -10% -30%);
+  }
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    translate: 0 25px;
+    filter: blur(7px);
+  }
+}
+@media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .stars,
+  .terrain {
+    transition: translate 1.4s cubic-bezier(0.2, 0.66, 0.29, 1);
+  }
+  .stars {
+    scale: 1.04;
+    translate: calc(-1 * var(--x, 0px)) calc(-1 * var(--y, 0px));
+  }
+  .terrain {
+    scale: 1.025;
+    transform-origin: 50% 84%;
+    translate: var(--x, 0px) var(--y, 0px);
+  }
+}
+@supports (animation-timeline: scroll()) {
+  .space,
+  .stars {
+    animation: drift linear both;
+    animation-timeline: scroll();
+    animation-range: 0 100vh;
+  }
+  @keyframes drift {
+    to {
+      transform: translateY(16%) scale(1.14);
+    }
+  }
+}
+.horizon[data-offscreen="true"] * {
+  animation-play-state: paused;
+}
+@media (max-width: 1050px) {
+  .intro {
+    top: max(140px, 18%);
+  }
+  .intro p {
+    max-width: 42ch;
+  }
+}
+@media (max-aspect-ratio: 1/1), (max-width: 730px) {
+  .intro h1 {
+    font-size: min(13.4vw, 10svh);
+    line-height: 0.96;
+    white-space: normal;
+  }
+  .intro h1 span:last-child {
+    display: block;
+  }
+  .intro {
+    top: max(118px, 15%);
+  }
+  .intro p {
+    font-size: clamp(15px, 2.4vw, 21px);
+    max-width: 35ch;
+    margin: 18px auto 24px;
+  }
+  .controls {
+    bottom: 4%;
+  }
+  .actions {
+    gap: 10px;
+  }
+  .actions button {
+    padding: 14px 20px;
+    gap: 9px;
+  }
+}
+@media (max-width: 540px) {
+  .sparks i:nth-child(3n) {
+    display: none;
+  }
+  .hero {
+    height: max(670px, 100svh);
+  }
+  .intro h1 {
+    font-size: clamp(45px, 14vw, 8svh);
+  }
+  .actions button {
+    padding: 13px 17px;
+    font-size: 14px;
+  }
+  .intro p {
+    max-width: 34ch;
+  }
+  .explorer {
+    height: 7.4%;
+  }
+  .scroll span {
+    font-size: 10px;
+  }
+}
+@media (max-width: 365px) {
+  .actions button {
+    font-size: 13px;
+    padding: 12px;
+    gap: 6px;
+  }
+  .intro p {
+    font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.glow {
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(ellipse 30% 3% at 52% 78%, #7bcaff82, transparent),
+    radial-gradient(ellipse 28% 14% at 53% 76%, #007bff67, transparent);
+  animation: breathe 5.5s ease-in-out infinite alternate;
+}
+@keyframes breathe {
+  from {
+    opacity: 0.12;
+  }
+  to {
+    opacity: 0.85;
+  }
+}
+@media (max-width: 365px) {
+  .intro p {
+    margin: 13px auto 18px;
+  }
+}
+@media (min-width: 731px) and (max-aspect-ratio: 1/1) {
+  .intro {
+    top: max(131px, 13%);
+  }
+  .intro h1 {
+    font-size: min(10vw, 8.7svh);
+  }
+}
+@media (min-width: 541px) and (max-width: 730px) {
+  .intro h1 {
+    font-size: min(12vw, 8.5svh);
+  }
+  .intro p {
+    margin: 12px auto 17px;
+  }
+}
